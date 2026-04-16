@@ -1,18 +1,22 @@
 import axios from 'axios';
-let XValues = [];
-let YValues = [];
-const API_KEY = 'HGJWFG4N8AQ66ICD';
-let StockSymbol = 'FB';
-let url = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY_ADJUSTED&symbol=${StockSymbol}&outputsize=compact&apikey=${API_KEY}`;
-export const fetchData = async () =>{
+
+const API_KEY = process.env.REACT_APP_ALPHA_KEY || 'HGJWFG4N8AQ66ICD';
+const DEFAULT_SYMBOL = 'FB';
+
+const buildUrl = (symbol) =>
+    `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY_ADJUSTED&symbol=${symbol}&outputsize=compact&apikey=${API_KEY}`;
+
+export const fetchData = async (symbol = DEFAULT_SYMBOL) => {
+    const xs = [];
+    const ys = [];
     try {
-        const results = await axios.get(`${url}`);
+        const results = await axios.get(buildUrl(symbol));
         for (var key in results['data']['Time Series (Daily)']) {
-            XValues.push(key);
-            YValues.push(results["data"]['Time Series (Daily)'][key]['1. open']);
-          }
-        return [XValues, YValues];
+            xs.push(key);
+            ys.push(results['data']['Time Series (Daily)'][key]['1. open']);
+        }
+        return [xs, ys];
     } catch (error) {
-        
+        return [xs, ys];
     }
-}
+};
